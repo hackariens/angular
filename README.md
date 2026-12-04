@@ -49,7 +49,7 @@ task create:apps
 ## Launch
 
 ``` sh
-task angular:exec
+task exec
 ```
 
 ## Author
