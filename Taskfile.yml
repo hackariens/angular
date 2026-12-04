@@ -52,6 +52,19 @@ tasks:
       echo "🛠️  {{.PROJECT_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
       echo "Environnement: {{.ENVIRONMENT}}"
 
+  cmd:
+    desc: "Execute a command"
+    silent: true
+    vars:
+      INTERACTIVE: '{{.INTERACTIVE | default "true"}}'
+    cmds:
+    - task: docker:stack:exec
+      vars:
+        STACK_NAME: "{{.PROJECT_NAME}}"
+        SERVICE_NAME: "www"
+        COMMAND: "{{.COMMAND}}"
+        INTERACTIVE: "{{.INTERACTIVE}}"
+
   help:
     desc: "Affiche l'aide détaillée"
     aliases: [ h ]
@@ -107,17 +120,17 @@ tasks:
     - task: waiting
     - task: ls
 
-  bash:
+  shell:
     desc: "Ouvre un shell bash dans le conteneur www"
     cmds:
     - task: docker:stack:shell
       vars:
-        STACK_NAME: "angular"
+        STACK_NAME: "{{.PROJECT_NAME}}"
         SERVICE_NAME: "www"
 
   remove:
-    desc: "Remove stack angular"
+    desc: "Remove stack {{.PROJECT_NAME}}"
     cmds:
     - task: docker:stack:remove
       vars:
-        STACK_NAME: "angular"
+        STACK_NAME: "{{.PROJECT_NAME}}"
