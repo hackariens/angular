@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 -->
+
 # AGENTS.md
 
 ## What this repo is
