@@ -114,3 +114,10 @@ tasks:
       vars:
         STACK_NAME: "angular"
         SERVICE_NAME: "www"
+
+  remove:
+    desc: "Remove stack angular"
+    cmds:
+    - task: docker:stack:remove
+      vars:
+        STACK_NAME: "angular"
