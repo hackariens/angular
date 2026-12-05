@@ -11,6 +11,7 @@
 - `taskfiles/` is a git submodule and the root `Taskfile.yml` includes its tasks. Clone with `git clone --recursive`; in an existing checkout run `git submodule update --init --recursive`.
 - Needs `task`, Docker Compose + Swarm, and Node from `.nvmrc` (24). The app container uses `node:26.8` (see `docker-compose-lampy.yml`).
 - `cp .env.example .env` (or `task env:init`). Root `.env.example` does **not** define `SERVERNAME`, but `cypress/e2e/spec.cy.js` visits `https://${Cypress.env('SERVERNAME')}`; set it in `.env` for meaningful E2E.
+- Git hooks live in `.githooks/` (versionnés). Active-les avec `task hooks:install` (définit `core.hooksPath`). pre-commit lance `task lint:all`, commit-msg impose le format Conventional Commits.
 
 ## Commands
 

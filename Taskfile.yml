@@ -134,3 +134,10 @@ tasks:
     - task: docker:stack:remove
       vars:
         STACK_NAME: "{{.PROJECT_NAME}}"
+
+  hooks:install:
+    desc: "Active les hooks Git versionnés (.githooks)"
+    cmds:
+    - git config core.hooksPath .githooks
+    - chmod +x .githooks/*
+    - echo "✅ Hooks Git activés (.githooks)"
