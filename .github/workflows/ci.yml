@@ -81,7 +81,7 @@ jobs:
         with:
           submodules: recursive
           repository: koromerzhin/lampy
-          ref: '6.1.1'
+          ref: '6.1.2'
           path: lampy
 
       - name: Setup cache
@@ -122,6 +122,17 @@ jobs:
           CYPRESS_CACHE_FOLDER: ~/.cache/Cypress
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
       
+      - name: Diagnostics (on failure)
+        if: failure()
+        run: |
+          echo "=== service ps ==="
+          docker service ls 2>&1 || true
+          for svc in lampy_mercure lampy_mariadb lampy_redis; do
+            echo "=== $svc ps ==="
+            docker service ps "$svc" --no-trunc 2>&1 | tail -5 || true
+            echo "=== $svc logs ==="
+            docker service logs "$svc" --tail 30 2>&1 | tail -40 || true
+          done
       - name: Docker stack stop
         if: always()
         run: |

@@ -60,6 +60,8 @@ tasks:
   exec:
     desc: "Exécute une commande dans un conteneur en cours d'exécution"
     cmds:
+    - task: env:init
+    - task: env:validate
     - task: getpull-image
     - task: create:apps
     - task: deploy

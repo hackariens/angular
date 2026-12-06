@@ -25,7 +25,7 @@
 ## Runtime / CI
 
 - `docker-compose-lampy.yml` mounts generated `apps/` into the container, serves port 80 via Traefik on `angular.traefik.me`, and uses external network `proxylampy` from the lampy stack.
-- CI checks out `koromerzhin/lampy` at `4.4.0`, runs `cd lampy && task lampy:exec`, then `task exec`, then Cypress with `wait-on-timeout: 120` and 2 run-mode retries.
+- CI checks out `koromerzhin/lampy` at `6.1.2`, runs `cd lampy && task exec`, then `task exec`, then Cypress with `wait-on-timeout: 120` and 2 run-mode retries.
 - Cypress CI step is `continue-on-error: true`; green CI does not mean E2E passed. Check `cypress/screenshots`, `cypress/videos`, `cypress/reports` artifacts.
 - `.gitignore` ignores `.env`, `apps/`, `node_modules/`, and all `docker-compose-*.yml` except `docker-compose-lampy.yml`; new compose files need a gitignore change or force-add.
 - Don't edit `taskfiles/` in-place for shared task changes; change the `koromerzhin/taskfiles` submodule and update the pointer here.
