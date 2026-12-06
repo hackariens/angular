@@ -109,7 +109,7 @@ tasks:
   create:apps:
     desc: "Crée une nouvelle application Angular dans le dossier apps"
     cmds:
-    - docker run --rm -v $(pwd):/var/www -w /var/www $(awk '/www:/ {f=1} f && /image:/ {print $2; exit}' {{.DOCKERCOMPOSEFILE}}) ./launch.sh
+    - '[ -d apps ] || docker run --rm -v $(pwd):/var/www -w /var/www $(awk ''/www:/ {f=1} f && /image:/ {print $2; exit}'' {{.DOCKERCOMPOSEFILE}}) ./launch.sh'
 
   exec:
     desc: "Exécute une commande dans un conteneur en cours d'exécution"
