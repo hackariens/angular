@@ -19,7 +19,7 @@
 - `task lint:all` — CI lint gate (YAML, Markdown excluding `taskfiles/`, GitHub Actions via actionlint, `docker compose config`).
 - `task create:apps` — runs `./launch.sh` (`npm install -g @angular/cli && ng new apps`) inside the `www` image.
 - `task exec` — full local flow: pull image → create apps → deploy stack → wait for `www` → list services.
-- `task bash` — shell into stack `angular`, service `www` (hardcoded; ignores `STACK_NAME`).
+- `task shell` — shell into stack `angular`, service `www` (hardcoded; ignores `STACK_NAME`).
 - `npm run release` — release-it from `main` only; hooks run `git pull`, `task lint:all`, then `npx auto-changelog -p`.
 
 ## Runtime / CI
