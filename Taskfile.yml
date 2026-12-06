@@ -14,13 +14,30 @@ includes:
 
 vars:
   # Variables avec valeurs par défaut depuis .env ou valeurs de fallback
-  PROJECT_NAME: '{{.PROJECT_NAME | default "angular"}}'
   ENVIRONMENT: '{{.ENVIRONMENT | default "development"}}'
   STACK_NAME: '{{.STACK | default "angular"}}'
   FOLDERLAMPY: '{{.FOLDERLAMPY | default "lampy"}}'
   DOCKERCOMPOSEFILE: '{{.DOCKERCOMPOSEFILE | default "docker-compose-lampy.yml"}}'
 
 tasks:
+  cmd:
+    desc: "Execute a command"
+    silent: true
+    vars:
+      INTERACTIVE: '{{.INTERACTIVE | default "true"}}'
+    cmds:
+    - task: docker:stack:exec
+      vars:
+        STACK_NAME: "{{.STACK_NAME}}"
+        SERVICE_NAME: "www"
+        COMMAND: "{{.COMMAND}}"
+        INTERACTIVE: "{{.INTERACTIVE}}"
+
+  create:apps:
+    desc: "Crée une nouvelle application Angular dans le dossier apps"
+    cmds:
+    - '[ -d apps ] || docker run --rm -v $(pwd):/var/www -w /var/www $(awk ''/www:/ {f=1} f && /image:/ {print $2; exit}'' {{.DOCKERCOMPOSEFILE}}) ./launch.sh'
+
   default:
     desc: "Affiche l'aide et les tâches disponibles"
     silent: true
@@ -30,6 +47,55 @@ tasks:
     - echo "Tâches globales disponibles :"
     - task --list
     - echo ""
+
+  deploy:
+    desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
+    silent: true
+    cmds:
+    - task: docker:stack:deploy
+      vars:
+        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
+        STACK_NAME: "{{.STACK_NAME}}"
+
+  exec:
+    desc: "Exécute une commande dans un conteneur en cours d'exécution"
+    cmds:
+    - task: getpull-image
+    - task: create:apps
+    - task: deploy
+    - task: waiting
+    - task: ls
+
+  getpull-image:
+    desc: "Télécharge les images Docker définies dans le docker-compose.yml"
+    silent: true
+    cmds:
+    - task: docker:images:pull
+      vars:
+        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
+
+  help:
+    desc: "Affiche l'aide détaillée"
+    aliases: [ h ]
+    silent: true
+    cmds:
+    - task: default
+
+  hooks:install:
+    desc: "Active les hooks Git versionnés (.githooks)"
+    cmds:
+    - git config core.hooksPath .githooks
+    - chmod +x .githooks/*
+    - echo "✅ Hooks Git activés (.githooks)"
+
+  info:
+    desc: "Affiche les informations du projet avec les variables d'environnement"
+    silent: true
+    cmds:
+    - |
+      export PROJECT_VERSION=$(jq -r .version package.json)
+      echo "🛠️  {{.STACK_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
+      echo "Environnement: {{.ENVIRONMENT}}"
 
   lint:all:
     desc: "Exécute tous les linters disponibles"
@@ -43,51 +109,28 @@ tasks:
     - task: lint:action
     - task: lint:docker
 
-  info:
-    desc: "Affiche les informations du projet avec les variables d'environnement"
+  ls:
+    desc: "Liste les stacks et services Docker"
     silent: true
     cmds:
-    - |
-      export PROJECT_VERSION=$(jq -r .version package.json)
-      echo "🛠️  {{.PROJECT_NAME}} v$PROJECT_VERSION - Collection de Taskfiles"
-      echo "Environnement: {{.ENVIRONMENT}}"
-
-  cmd:
-    desc: "Execute a command"
-    silent: true
-    vars:
-      INTERACTIVE: '{{.INTERACTIVE | default "true"}}'
-    cmds:
-    - task: docker:stack:exec
+    - task: docker:stack:services
       vars:
-        STACK_NAME: "{{.PROJECT_NAME}}"
-        SERVICE_NAME: "www"
-        COMMAND: "{{.COMMAND}}"
-        INTERACTIVE: "{{.INTERACTIVE}}"
-
-  help:
-    desc: "Affiche l'aide détaillée"
-    aliases: [ h ]
-    silent: true
-    cmds:
-    - task: default
-
-  getpull-image:
-    desc: "Télécharge les images Docker définies dans le docker-compose.yml"
-    silent: true
-    cmds:
-    - task: docker:images:pull
-      vars:
-        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
-
-  deploy:
-    desc: "Déploie les stacks Docker définies dans les fichiers docker-compose"
-    silent: true
-    cmds:
-    - task: docker:stack:deploy
-      vars:
-        COMPOSE_FILE: "{{.DOCKERCOMPOSEFILE}}"
         STACK_NAME: "{{.STACK_NAME}}"
+
+  remove:
+    desc: "Remove stack {{.STACK_NAME}}"
+    cmds:
+    - task: docker:stack:remove
+      vars:
+        STACK_NAME: "{{.STACK_NAME}}"
+
+  shell:
+    desc: "Ouvre un shell bash dans le conteneur www"
+    cmds:
+    - task: docker:stack:shell
+      vars:
+        STACK_NAME: "{{.STACK_NAME}}"
+        SERVICE_NAME: "www"
 
   waiting:
     desc: "Attend que les services soient opérationnels"
@@ -97,47 +140,3 @@ tasks:
       vars:
         CONTAINERS: "www"
         STACK_NAME: "{{.STACK_NAME}}"
-
-  ls:
-    desc: "Liste les stacks et services Docker"
-    silent: true
-    cmds:
-    - task: docker:stack:services
-      vars:
-        STACK_NAME: "{{.STACK_NAME}}"
-
-  create:apps:
-    desc: "Crée une nouvelle application Angular dans le dossier apps"
-    cmds:
-    - '[ -d apps ] || docker run --rm -v $(pwd):/var/www -w /var/www $(awk ''/www:/ {f=1} f && /image:/ {print $2; exit}'' {{.DOCKERCOMPOSEFILE}}) ./launch.sh'
-
-  exec:
-    desc: "Exécute une commande dans un conteneur en cours d'exécution"
-    cmds:
-    - task: getpull-image
-    - task: create:apps
-    - task: deploy
-    - task: waiting
-    - task: ls
-
-  shell:
-    desc: "Ouvre un shell bash dans le conteneur www"
-    cmds:
-    - task: docker:stack:shell
-      vars:
-        STACK_NAME: "{{.PROJECT_NAME}}"
-        SERVICE_NAME: "www"
-
-  remove:
-    desc: "Remove stack {{.PROJECT_NAME}}"
-    cmds:
-    - task: docker:stack:remove
-      vars:
-        STACK_NAME: "{{.PROJECT_NAME}}"
-
-  hooks:install:
-    desc: "Active les hooks Git versionnés (.githooks)"
-    cmds:
-    - git config core.hooksPath .githooks
-    - chmod +x .githooks/*
-    - echo "✅ Hooks Git activés (.githooks)"
